@@ -3,6 +3,8 @@ import React,{useLayoutEffect,useRef,useState,useEffect} from 'react'
 import {Bookmark,Check,Zap,CircleX,Timer,ArrowRight,RotateCw,BookOpen,ChevronDown,ChevronLeft,Volume2,FileSearch,PauseCircle,PlayCircle} from 'lucide-react'
 import {align,difference,feedbackSeconds,compositionEdit} from './tasks.js'
 import {pad} from './catalog.js'
+import {lookup as lookupEntry,normalizeTerm,answerIPA} from './dictionary.js'
+import {usePart,usePhonetics} from './useDictionary.js'
 
 export function Scope({group,book,index,total,open,review}){
   return <section className="scope">
@@ -128,6 +130,10 @@ function Success({streak}){
 }
 
 function Result({answer,word,accent,marked,toggle,lookup}){
+  const key=word.pack==null&&!word.gb&&!word.us&&!word.phonetic?normalizeTerm(word.en)[0]:''
+  const part=usePart(key)
+  const {ipa,generated}=usePhonetics(word,key&&lookupEntry(part.data,word.en))
+  const transcription=answerIPA(word,accent,ipa,generated)
   const spelling=word.spelling||word.en
   const errors=answer.ok?[]:difference(spelling,answer.response).expected
   const result=answer.kind==='skip'?'已跳过':answer.kind==='reveal'?'已看答案':'拼写错误'
@@ -142,7 +148,7 @@ function Result({answer,word,accent,marked,toggle,lookup}){
       </>}
     </div>
     <div className="definition">
-      {word[accent]&&<><span className="ipa">{word[accent]}</span><i className="divider"/></>}
+      {transcription&&<><span className="ipa">{transcription}</span><i className="divider"/></>}
       <button className="lookup-definition" aria-label={'查看词典 '+word.en} onClick={lookup}><strong>{word.pos} {word.zh}</strong><BookOpen/></button>
       <button aria-label={marked?'移出错词本':'加入错词本'} onClick={toggle} className={marked?'saved':''}>
         <Bookmark fill={marked?'currentColor':'none'}/>{marked&&<span>已加入错词本</span>}

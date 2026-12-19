@@ -40,6 +40,8 @@
 .entry-sound span{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;min-width:0;overflow-wrap:anywhere}
 .entry-sound button{max-width:100%}
 .entry-sound button svg{flex:none}
+.original-ipa{font-size:1.1em;line-height:1.5;margin-bottom:6px}
+.original-ipa small{color:var(--muted);font-size:13px;margin-right:.35em}
 .entry-sound .reference-note{display:block;color:var(--muted);font-size:13px;line-height:1.6;margin-top:6px}
 .entry-actions{grid-column:1;gap:13px;align-self:start;flex-wrap:wrap}
 .entry-actions button{font-size:15px;border:1px solid color-mix(in srgb,var(--quiet) 56%,transparent);min-height:43px;padding:0 17px;font-weight:550;border-radius:10px}

@@ -195,6 +195,7 @@ nav svg,.scope svg,.sound label svg{width:1em;height:1em}
 .definition{font-size:min(1.24em,3.3vh)}
 .definition strong{font-weight:550}
 .definition .ipa{color:#65605c}
+.ipa{overflow-wrap:anywhere;min-width:0}
 .definition button{min-width:36px;min-height:36px}
 .saved{color:var(--accent)}
 .saved span{color:var(--quiet);font-size:.86em}

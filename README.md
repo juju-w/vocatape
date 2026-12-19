@@ -81,7 +81,8 @@ iPhone 上的单词发音使用媒体音量。如果从主屏幕切回应用后�
 
 - 在桌面左栏或手机「A–Z 词目」按字母翻页，点页码可以直接跳页。选择词库后也能逐词浏览，不会改变听写分组或学习进度。
 - 15,110 个内置词条均有英美发音。7,298 个收录词光图文，另外 7,812 个收录 [VocaTape 自编词典](data/vocatape/)。每个义项都配有双语例句和搭配。例如查 [used](https://vocatape.com/latest#dictionary/used)，可以分别学习 used to、be used to 和 get used to。自编词典使用 AI 辅助编写与复核，尚未逐条人工审定。
-- 词典默认浏览「全部词条」，合并 764,899 个 ECDICT 词头后，去重共 765,026 项。内置词库的 15,110 项均有英美音标。其余词条中，203,077 项沿用原标音，175,490 项补了自动生成的双音标，另有 38,983 个短语按组成词补了双音标。页面会标出自动生成的内容。未通过筛选的缺项暂时留空。
+- 词典默认浏览「全部词条」。合并 764,899 个 ECDICT 词头与内置词库后，去重共 765,026 项。709,398 项至少有一套音标（92.73%），其中 349,871 个多词短语有音标（96.27%）。15,110 个内置词条都有英美音标，另有 203,077 项沿用 ECDICT 的原标音。
+- [check-in](https://vocatape.com/latest#dictionary/check-in) 和 [vitamin C](https://vocatape.com/latest#dictionary/vitamin%20c) 可以对照英美音标。自动标注的读音仅供参考，详情见[音标来源与交叉校验](SOURCES.md#自动生成的英美参考音标)。如果只核对出一种口音，另一种会提示待核对。55,628 项暂时留空，主要包括部分专名、缩写、带占位符的短语和读音存疑的词条。
 - 试试 [lead pipe](https://vocatape.com/latest#dictionary/lead%20pipe) 和 [lead role](https://vocatape.com/latest#dictionary/lead%20role)，前者指铅管，后者指主角。组合音标会按释义区分部分多音词，并处理常见弱读。网页版优先播放通过自动筛查的 Kokoro 发音。合成结果仍可能有误，尤其是专名和多音词。
 - 选择「内置词库」可浏览 15,110 个内置词条。选择「图文词典」可浏览词光和 VocaTape 的配图词条。试读 [attic](https://vocatape.com/latest#dictionary/attic) 或 [washing machine](https://vocatape.com/latest#dictionary/washing%20machine)。
 

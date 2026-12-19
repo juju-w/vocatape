@@ -67,23 +67,33 @@ npm test
 
 ### 自动生成的英美参考音标
 
-内置词库的 15,110 项及其音标不变。只在 ECDICT 中出现的 749,916 项里，203,077 项保留原标音。其余 546,839 项中，首轮补入 4,007 个单词及 171,483 个词组的英美参考音标，第二轮再补入 38,983 个短语，332,366 项留空。参考音标在详情页单独标注，按首字母加载，离线 HTML 也包含相同数据。它们不会写回原始词典、用户词库或同步记录。
+内置词库的 15,110 项及其音标不变。只在 ECDICT 中出现的 749,916 项里，203,077 项保留原标音。其余 546,839 项中，首轮补入 4,007 个单词及 171,483 个词组的英美参考音标，第二轮再补入 38,983 个短语。第三轮在剩余 332,366 项中补入 276,738 项，55,628 项仍留空。全库 765,026 项中，709,398 项至少有一种标音。参考音标在详情页单独标注，按首字母加载，离线 HTML 也包含相同数据。它们不会写回原始词典、用户词库或同步记录。
 
 生成工具为 [eSpeak NG](https://github.com/espeak-ng/espeak-ng) 1.52.0，经 [Phonemizer](https://github.com/bootphon/phonemizer) 调用 en-gb 和 en-us。脚本调整重音位置和部分音标符号。使用 [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict/tree/74790861f652b15e4ac49015a90074ad62a27690) 的词头和美音辅音序列作辅助筛选。感谢 Carnegie Mellon University 和 CMUdict 志愿贡献者，见 [许可和鸣谢原文](licenses/CMUdict.txt)。
 
-筛选时核对原始大小写、词组成分的收录情况、释义中的风险标记及常见异读词，排除符号、过长词组及存在分词异常的结果。美音辅音比对合并部分音素，不能验证元音、重音、英音或词义。通过筛选的条目也可能有错误，尚未逐条人工审校。音标参考与[扩展词典发音](#扩展词典发音)分别筛查。
+筛选时核对原始大小写、词组成分的收录情况、释义中的风险标记及常见异读词，排除符号、过长词组及存在分词异常的结果。美音辅音比对合并部分音素，不能验证元音、重音、英音或词义。通过筛选的条目也可能有错误，尚未逐条人工审校。前两轮参考音标与[扩展词典发音](#扩展词典发音)分别筛查。
 
 第二轮只处理此前留空、每个组成词都有标音的 69,319 个短语。[组合规则](scripts/phrase_ipa.py) 优先使用内置词库和首轮收录的两套单词音标。内置数据含 Word Atlas contributors 提供的材料，见上文 [CC BY 4.0 署名和修改说明](licenses/Word-Atlas.md)。只有 ECDICT 单套标音的组成词会单独生成英美读法，核对辅音、元音组数及可识别的重音位置。CMUdict 收录的词另做美音辅音核对。少量高频词和异读词单独校订，抽查时参考了 Cambridge Dictionary 的 [lead](https://dictionary.cambridge.org/pronunciation/english/lead)、[algorithm](https://dictionary.cambridge.org/pronunciation/english/algorithm)、[anhydride](https://dictionary.cambridge.org/pronunciation/english/anhydride) 等发音页。
 
 程序按中文释义和搭配处理部分异读词，根据后续音素和词位调整部分冠词、介词的弱读。第二轮的结果在分片中使用 `{"parts":["英音","美音"]}` 记录，保留首轮的双元素数组。组合结果仅供学习参考，句中重音和连读可能变化。另有 25,433 项未通过组成词核对，3,142 项读音有歧义，1,761 项因缩写、单字母或格式限制暂缓。可选参数 `--audit /tmp/phrase-audit.json` 输出逐项筛选原因。
 
-在 Python 3.12 环境下可用以下命令复现。脚本会核对两个输入文件的 SHA-256。常规构建只读取已提交的 26 个 `ipa-*.json` 分片。
+在 Python 3.12 环境下可用以下命令在单独目录复现前两轮数据。脚本会核对两个输入文件的 SHA-256。常规构建只读取已提交的 26 个 `ipa-*.json` 分片。
 
 ```sh
 python3 -m pip install kokoro-onnx==0.6.1 phonemizer==3.6.0 espeakng-loader==0.2.4
 curl -fL https://raw.githubusercontent.com/cmusphinx/cmudict/74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict -o /tmp/cmudict.dict
-python3 scripts/dictionary_ipa.py /path/to/ecdict.csv /tmp/cmudict.dict
+python3 scripts/dictionary_ipa.py /path/to/ecdict.csv /tmp/cmudict.dict --dest /tmp/vocatape-ipa
 ```
+
+#### 第三轮按口音核对合成发音
+
+[生成脚本](scripts/voice_ipa.py) 读取 [Kokoro 扩展词典发音](#扩展词典发音)合成时使用的音素序列。逐条核对 2,835 份审音记录和网页实际使用的 512 个音频索引分片，排除旧录音、未发布的口音和存在信号异常的片段。每种口音单独比较合成音素、Wav2Vec2 音素识别和英文识别结果。可查到外部读音时再比较参考读音距离，对于 CMUdict 收录且音节数可对齐的美音词头，还核对主重音位置。
+
+脚本按音节调整重音记号，检查连字符、缩写的字母读法和部分多音词。抽查重音时参照 Cambridge Dictionary 的 [check-in](https://dictionary.cambridge.org/us/pronunciation/english/check-in) 和 Collins 的 [wideband](https://www.collinsdictionary.com/dictionary/english/wideband)。自动校验能发现部分漏读、错读和重音冲突，但合成和识别也可能同时出错。专名、专业术语和句中读法仍需结合语境判断。未做逐条人工审音。
+
+新增 276,738 项，其中 252,329 项有英美两种标音，10,236 项只有英音，14,173 项只有美音。使用 `{"audio":["英音","美音"]}` 存放，缺少的一侧为 `null`，不借用另一种口音。共有 121,113 个含空格的短语获得补充，短语累计覆盖 349,871 / 363,441。读成字母的 `sb`、`sth` 等占位符及其他存疑结果继续留空。播放可用性与标音覆盖率分别计算。
+
+完整再生成需要本地审音归档，仓库仅提供最终分片和校验脚本。维护者在保有原始输入时可运行 `python3 scripts/voice_ipa.py /path/to/voice-audit --audit /tmp/held.json`。输入目录需含 `case.json`（ECDICT 中仅有大写形式的词头列表）、`audit/cmudict.dict`、`r2/audit-*.zip` 和 `r2/publish/ix-*.bin`。脚本以仓库里的前两轮标音为基础，重跑仅替换第三轮。普通构建无需原始音频、审音归档或 GPU。`npm test` 会全量检查来源冲突、前两轮数据摘要、两种口音的覆盖数量及异常标记。
 
 ## 旧版真人录音存档
 

@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowLeft,Bookmark,Headphones,Search,Volume2,ChevronLeft,ChevronRight,List} from 'lucide-react'
-import {dictionaryPart,searchIndex,lookup,normalizeTerm,referencePart,referencePair} from './dictionary.js'
+import {dictionaryPart,searchIndex,lookup,normalizeTerm,answerIPA} from './dictionary.js'
+import {usePart,usePhonetics} from './useDictionary.js'
 import {dictionaryScopes,defaultScope,directory,alphabet,letterIndex,initial,hasIllustration,adjacentLetter,pageSize} from './dictionary-index.js'
 import {WordIndex} from './WordIndex.jsx'
 import {markKey} from './core.js'
@@ -14,22 +15,6 @@ const empty={}
 const pendingIndex={keys:[],at:()=>undefined}
 const returnTo={practice:'练习',notebook:'错词本'}
 const accentName={gb:'英',us:'美'}
-
-function usePart(key,delay=0){
-  const [loaded,setLoaded]=useState(null)
-  const [attempt,retry]=useState(0)
-  useEffect(()=>{
-    if(!key)return
-    let live=true
-    const timer=setTimeout(()=>dictionaryPart(key)
-      .then(data=>{if(live)setLoaded({key,data})})
-      .catch(()=>{if(live)setLoaded({key,error:true})}),delay)
-    return ()=>{live=false;clearTimeout(timer)}
-  },[key,delay,attempt])
-  const current=loaded?.key===key?loaded:null
-  return {data:current?.data||empty,pending:!!key&&!current,error:current?.error,
-    retry:()=>{setLoaded(null);retry(n=>n+1)}}
-}
 
 export function Dictionary({term,entry,from,catalog,player,prefs,marks,toggle,select,append}){
   const search=useRef(),intent=useRef(0)
@@ -207,10 +192,8 @@ function Entry({word,player,prefs,append,saved,toggle,speak}){
   const waiting=word.atlas?!month&&part.pending:picture.pending||illustrated&&part.pending
   const meaning=ownArt&&senses?.[ownArt.sense-1]?.zh
   const extra=word.pack==null&&lookup(part.data,word.en)
-  const ipa=extra?.phonetic||word.phonetic
-  const referenceKey=referencePart(word,extra)
-  const refs=usePart(referenceKey)
-  const generated=referenceKey&&referencePair(refs.data,extra.en)
+  const {ipa,generated,refs}=usePhonetics(word,extra)
+  const accent=player.actual?.word.en===word.en?player.actual.voice.accent:prefs.accent==='us'?'us':'gb'
   const phonetics=generated||word
   const title=(!word.atlas&&reading?.display)||word.en
   const detailed=!word.atlas&&senses?.every(s=>s.ex?.length&&s.col?.length)
@@ -221,11 +204,14 @@ function Entry({word,player,prefs,append,saved,toggle,speak}){
       <div className="entry-sound">
         <h1 lang="en" style={{'--chars':Math.max(short,7)}}>{title}</h1>
         {title.toLowerCase()!==word.en.toLowerCase()&&<small>词表原写法 <span lang="en">{word.en}</span></small>}
+        {!word.gb&&!word.us&&ipa&&<div className="original-ipa"><small>参考音标</small> <span>/{ipa}/</span></div>}
         {Object.entries(accentName).map(([a,label])=>
           <button key={a} onClick={()=>speak(a)} aria-label={'播放'+label+'音 '+word.en}>
             <Volume2/><b>{label}{!phonetics[a]&&'音'}</b>{phonetics[a]&&<span>{phonetics[a]}</span>}
           </button>)}
-        {generated&&<small className="reference-note">{generated.composed?'按组成词自动生成，实际连读和重音可能不同':'英美音标由工具自动生成，仅供参考'}</small>}
+        {generated&&<small className="reference-note">{generated.fromAudio?
+          '根据合成发音自动标注，仅供参考'+(!generated.gb||!generated.us?' · '+(generated.gb?'美':'英')+'式音标待核对':''):
+          generated.composed?'按组成词自动生成，实际连读和重音可能不同':'英美音标由工具自动生成，仅供参考'}</small>}
         {refs.error&&<button className="link" onClick={refs.retry}>参考音标加载失败，点击重试</button>}
       </div>
       {art?<img alt={meaning?title+' · '+meaning:word.en+' 词义插图'} width="256" height="256" src={art}/>:waiting?<div className="art-space"/>:null}
@@ -236,7 +222,6 @@ function Entry({word,player,prefs,append,saved,toggle,speak}){
         </button>
       </div>}
     </div>
-    {!word.gb&&!word.us&&ipa&&<p>参考音标 /{ipa}/</p>}
     {word.pack==null&&player.actual?.word.en===word.en&&player.actual.voice.source==='系统语音'&&
       <p className="device-note">本次使用设备上的英语语音</p>}
     <PronunciationError status={player.status}/>
@@ -258,9 +243,9 @@ function Entry({word,player,prefs,append,saved,toggle,speak}){
     {reading&&<Reading reading={reading} en={word.en} detailed={detailed} fromAtlas={word.atlas} audio={word.voice.gb==='Word Atlas'}/>}
     {word.pack!=null&&!word.atlas&&<MoreDefinitions word={word}/>}
     {extra&&<div className="entry-credit">基础释义来自 <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noreferrer">ECDICT</a> · MIT
-      {generated?.composed?<> · <a href="https://github.com/juju-w/vocatape/blob/main/SOURCES.md" target="_blank" rel="noreferrer">组合音标来源与校对说明</a></>:generated&&<> · 参考音标由 <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noreferrer">eSpeak NG</a> 生成，使用 <a href="https://github.com/cmusphinx/cmudict" target="_blank" rel="noreferrer">CMUdict</a> 辅助筛选</>}
+      {generated?.composed||generated?.fromAudio?<> · <a href="https://github.com/juju-w/vocatape/blob/main/SOURCES.md" target="_blank" rel="noreferrer">参考音标来源与校对说明</a></>:generated&&<> · 参考音标由 <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noreferrer">eSpeak NG</a> 生成，使用 <a href="https://github.com/cmusphinx/cmudict" target="_blank" rel="noreferrer">CMUdict</a> 辅助筛选</>}
     </div>}
-    {check&&<WordCheck {...{word,player,prefs,append,speak,close}}/>}
+    {check&&<WordCheck ipa={answerIPA(word,accent,ipa,generated)} {...{word,player,prefs,append,speak,close}}/>}
   </article>
 }
 

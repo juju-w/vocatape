@@ -1,6 +1,11 @@
 // Fetch one initial or illustration pack. Never construct URLs from a search term.
 export const validDictionaryPart=key=>/^(?:(?:ipa-)?[a-z]|(?:atlas|extra|art)-\d{1,5})$/.test(key)
 const cache=new Map()
+if(globalThis.navigator?.serviceWorker?.controller){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    for(const key of cache.keys())if(key.startsWith('ipa-'))cache.delete(key)
+  })
+}
 // Deep links can load a dictionary shard before the first service worker
 // controls the tab. Keep the original bytes only for a matching release.
 export async function saveFirstPart(letter,response,ready,storage){
@@ -51,9 +56,21 @@ export function referencePair(part,en){
   if(!Object.hasOwn(part,en))return
   const row=part[en]
   const composed=!!row&&Object.hasOwn(row,'parts')
-  const pair=composed?row.parts:row
-  if(!Array.isArray(pair)||pair.length!==2||!pair.every(p=>typeof p==='string'&&p.trim()))return
-  return {gb:'/'+pair[0]+'/',us:'/'+pair[1]+'/',...(composed&&{composed:true})}
+  const fromAudio=!!row&&Object.hasOwn(row,'audio')
+  if(composed&&fromAudio)return
+  const pair=fromAudio?row.audio:composed?row.parts:row
+  const valid=p=>typeof p==='string'&&p.trim()
+  if(!Array.isArray(pair)||pair.length!==2||!pair.some(valid)||
+     !pair.every(p=>valid(p)||(fromAudio&&p===null)))return
+  const [gb,us]=pair.map(p=>p?'/'+p+'/':'')
+  return {gb,us,...(composed&&{composed:true}),...(fromAudio&&{fromAudio:true})}
+}
+// Never display a different accent for a missing reading. A single source
+// transcription has no accent label and stays independent of the player.
+export function answerIPA(word,accent,original,generated){
+  if(word.gb||word.us)return word[accent]||''
+  if(original)return '参考 /'+original+'/'
+  return generated?.[accent]?'自动标注 '+generated[accent]:''
 }
 export const systemVoice={gb:'系统语音',us:'系统语音'}
 const collectible=key=>/^[a-z][a-z.'-]*( [a-z][a-z.'-]*)*$/.test(key)&&key.length<=64

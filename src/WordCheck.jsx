@@ -10,7 +10,7 @@ import {Modal} from './Panels.jsx'
 const task=tasks.spell,Spelling=presenters.spell
 
 // A single-word check records the attempt without starting or replacing a book session.
-export function WordCheck({word,player,prefs,speak,append,close}){
+export function WordCheck({word,player,prefs,speak,append,close,ipa}){
   const input=useRef(),locked=useRef(false)
   const [typed,setTyped]=useState('')
   const [answer,setAnswer]=useState(null)
@@ -58,7 +58,8 @@ export function WordCheck({word,player,prefs,speak,append,close}){
       <div className="check-field"><Spelling {...{word,typed,answer,input,change,keydown}}/></div>
       <div role="status">
         {answer?<><strong className={answer.ok?'right':'wrong'}>{answer.ok?'拼写正确':'已加入错词本'}</strong>
-          <p>{word.spelling||word.en} · {word.zh}</p></>:<small>输入听到的单词</small>}
+          <p>{word.spelling||word.en} · {word.zh}</p>
+          {ipa&&<small className="ipa">{ipa}</small>}</>:<small>输入听到的单词</small>}
       </div>
       <PronunciationError status={player.status}/>
       <div className="actions">
