@@ -383,7 +383,7 @@ function Study({progress}){
     {localError&&<div role="alert" className="warning">{localError}</div>}
     {view.incompatible.length>0&&<div className="warning">部分记录来自其他版本，暂未显示，原记录已保留。</div>}
     {home?<Home key={overview.book.id} progress={overview} {...{prefs,update,choose}} start={resume} onNotebook={()=>switchPage('notebook')} markedCount={[...view.marks.values()].filter(m=>m.active&&m.mode===mode).length} onImport={()=>open('导入词库')}/>:
-      reading?<Dictionary {...{term,entry,from,catalog,player,prefs,append}} marks={view.marks}
+      reading?<Dictionary {...{term,entry,from,catalog,player,prefs}} marks={view.marks}
         select={dictionary} toggle={w=>toggle(w.id,'spell',w)}/>:
       notebook?<Notebook marks={view.marks} entries={entries} play={play} dictionary={dictionary} review={reviewWords} toggle={toggle} mode={mode}
         choose={()=>choose()} fromPractice={from==='practice'} back={()=>from==='practice'?history.back():switchPage('home')}/>:

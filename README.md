@@ -77,15 +77,30 @@ iPhone 上的单词发音使用媒体音量。如果从主屏幕切回应用后�
 
 ## 查词和导入自己的词库
 
-在[词典](https://vocatape.com/latest#dictionary/library)查英文单词和短语，也可以按中文释义搜索练习词库。按 `/` 聚焦搜索框，用上下键选词，按回车打开词条。点英音或美音对比发音，点「听写这个词」单独试练。试练不会替换正在练习的分组。支持拼写的词条也能加入错词本。
+在[词典](https://vocatape.com/latest#dictionary/library)查英文单词和短语，也可以按中文释义搜索内置词库。按 `/` 聚焦搜索框，用上下键选词，按回车打开词条。点英音或美音对比发音。想稍后练习的词，可以点「加入错词本」集中复习。
 
 - 在桌面左栏或手机「A–Z 词目」按字母翻页，点页码可以直接跳页。选择词库后也能逐词浏览，不会改变听写分组或学习进度。
 - 15,110 个内置词条均有英美发音。7,298 个收录词光图文，另外 7,812 个收录 [VocaTape 自编词典](data/vocatape/)。每个义项都配有双语例句和搭配。例如查 [used](https://vocatape.com/latest#dictionary/used)，可以分别学习 used to、be used to 和 get used to。自编词典使用 AI 辅助编写与复核，尚未逐条人工审定。
-- 词典默认浏览「全部词条」。合并 764,899 个 ECDICT 词头与内置词库后，去重共 765,026 项。716,512 项至少有一套音标（93.66%）。含空格的短语中，354,652 项有音标（97.58%）。15,110 个内置词条都有英美音标，另有 203,077 项沿用 ECDICT 的原标音。
+- 词典默认浏览「全部词条」。合并 764,899 个 ECDICT 词头与内置词库后，去重共 765,026 项。含空格的短语中，354,652 项有音标（97.58%）。
 - [check-in](https://vocatape.com/latest#dictionary/check-in) 和 [vitamin C](https://vocatape.com/latest#dictionary/vitamin%20c) 可以对照英美音标。自动标注的读音仅供参考，详情见[音标来源与交叉校验](SOURCES.md#自动生成的英美参考音标)。如果只有一种口音通过核对，页面只展示该侧音标。48,514 项暂时留空，主要包括部分专名、缩写和读音存疑的词条。
 - 查 [share sth with sb](https://vocatape.com/latest#dictionary/share%20sth%20with%20sb) 时，页面会标出听写用的完整短语 share something with somebody。朗读、拼写与判分使用展开形式，收藏和学习进度仍关联原词头。可对照 [IQ](https://vocatape.com/latest#dictionary/iq) 和 [IELTS](https://vocatape.com/latest#dictionary/ielts) 的英美读法。
 - 试试 [lead pipe](https://vocatape.com/latest#dictionary/lead%20pipe) 和 [lead role](https://vocatape.com/latest#dictionary/lead%20role)，前者指铅管，后者指主角。组合音标会按释义区分部分多音词，并处理常见弱读。网页版优先播放通过自动筛查的 Kokoro 发音。合成结果仍可能有误，尤其是专名和多音词。
 - 选择「内置词库」可浏览 15,110 个内置词条。选择「图文词典」可浏览词光和 VocaTape 的配图词条。试读 [attic](https://vocatape.com/latest#dictionary/attic) 或 [washing machine](https://vocatape.com/latest#dictionary/washing%20machine)。
+
+<details>
+<summary>查看网页版音标、预制读音与配图覆盖率</summary>
+
+按去重词头统计。音标计入原词典标音和页面标明的自动参考音标。预制读音按至少一种口音有音频计算，不计设备朗读。图片按词条页实际收录的插图计算。
+
+| 范围 | 词条 | 有音标 | 有预制读音 | 有配图 |
+| --- | ---: | ---: | ---: | ---: |
+| 全部词条 | 765,026 | 716,512（93.66%） | 755,976（98.82%） | 7,848（1.03%） |
+| 其中的内置词库 | 15,110 | 15,110（100%） | 15,110（100%） | 7,848（51.94%） |
+| 其中的雅思听力核心词 | 2,000 | 2,000（100%） | 2,000（100%） | 1,865（93.25%） |
+
+全词典有 486,744 项分别标注英美音标，203,077 项保留未分口音的原标音，另有 26,691 项只标注一种口音。720,190 项有英美两种预制读音。缺音标的 48,514 项中，43,606 项仍有预制读音，4,908 项两者都缺。内置词库全部提供英美两套音标和读音。
+
+</details>
 
 在听写结果、分组总结和错词本中点词条可以查词。同一页面内暂时离开听写，计时会暂停。通过「继续练习」或「返回练习」可接着输入。刷新页面仅恢复已提交的进度。
 

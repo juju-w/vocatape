@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
-import {ArrowLeft,Bookmark,Headphones,Search,Volume2,ChevronLeft,ChevronRight,List} from 'lucide-react'
-import {dictionaryPart,searchIndex,lookup,normalizeTerm,answerIPA} from './dictionary.js'
+import {ArrowLeft,Bookmark,Search,Volume2,ChevronLeft,ChevronRight,List} from 'lucide-react'
+import {dictionaryPart,searchIndex,lookup,normalizeTerm} from './dictionary.js'
 import {usePart,usePhonetics} from './useDictionary.js'
 import {dictionaryScopes,defaultScope,directory,alphabet,letterIndex,initial,hasIllustration,adjacentLetter,pageSize} from './dictionary-index.js'
 import {WordIndex} from './WordIndex.jsx'
@@ -8,7 +8,6 @@ import {markKey} from './core.js'
 import {voiceCandidates} from './voices.js'
 import {warmExtended} from './audio.js'
 import {AtlasCredit} from './Credits.jsx'
-import {WordCheck,PronunciationError} from './WordCheck.jsx'
 import './dictionary.css'
 
 const empty={}
@@ -16,7 +15,12 @@ const pendingIndex={keys:[],at:()=>undefined}
 const returnTo={practice:'练习',notebook:'错词本'}
 const accentName={gb:'英',us:'美'}
 
-export function Dictionary({term,entry,from,catalog,player,prefs,marks,toggle,select,append}){
+function PronunciationError({status}){
+  if(!['unavailable','error','blocked'].includes(status))return null
+  return <p role="status">{status==='unavailable'?'设备缺少对应的英语语音，可尝试另一种口音。':'发音暂时无法播放，请稍后再试。'}</p>
+}
+
+export function Dictionary({term,entry,from,catalog,player,prefs,marks,toggle,select}){
   const search=useRef(),intent=useRef(0)
   const [query,setQuery]=useState('')
   const [editing,edit]=useState(false)
@@ -165,7 +169,7 @@ export function Dictionary({term,entry,from,catalog,player,prefs,marks,toggle,se
         <button aria-label="下一词" disabled={!next} onClick={next}>下一词<ChevronRight/></button>
       </div>
       {issue&&<p role="status">{issue}</p>}
-      {word?<Entry key={word.id||word.en} {...{word,player,prefs,append}} saved={!!marks.get(markKey('spell',word.id))?.active}
+      {word?<Entry key={word.id||word.en} {...{word,player,prefs}} saved={!!marks.get(markKey('spell',word.id))?.active}
         toggle={()=>toggle(word)} speak={accent=>play(word,accent)}/>:
         <article><p role="status">{extended.pending?'正在查词…':extended.error?'扩展词典加载失败。':'未找到这个词条，请重新搜索。'}</p>
           {extended.error&&<button className="link" onClick={extended.retry}>重新加载</button>}</article>}
@@ -182,8 +186,7 @@ function referenceNote(ref){
   return '英美音标由工具自动生成，仅供参考'
 }
 
-function Entry({word,player,prefs,append,saved,toggle,speak}){
-  const [check,practice]=useState(false)
+function Entry({word,player,prefs,saved,toggle,speak}){
   useEffect(()=>{
     if(word.pack!=null)return
     const timer=setTimeout(()=>warmExtended(word.en,prefs.accent==='us'?'us':'gb'),180)
@@ -202,17 +205,15 @@ function Entry({word,player,prefs,append,saved,toggle,speak}){
   const meaning=ownArt&&senses?.[ownArt.sense-1]?.zh
   const extra=word.pack==null&&lookup(part.data,word.en)
   const {ipa,generated,refs}=usePhonetics(word,extra)
-  const accent=player.actual?.word.en===word.en?player.actual.voice.accent:prefs.accent==='us'?'us':'gb'
   const phonetics=generated||word
   const title=(!word.atlas&&reading?.display)||word.en
   const detailed=!word.atlas&&senses?.every(s=>s.ex?.length&&s.col?.length)
   const short=title.split(' ').reduce((n,s)=>Math.max(n,s.length),0)
-  const close=()=>{player.clear();practice(false)}
   return <article aria-label={word.en}>
     <div className={'entry-hero'+(art||waiting?' with-art':'')}>
       <div className="entry-sound">
         <h1 lang="en" style={{'--chars':Math.max(short,7)}}>{title}</h1>
-        {word.expanded&&<div className="original-ipa"><small>听写时拼作</small> <span lang="en">{word.spelling}</span></div>}
+        {word.expanded&&<div className="original-ipa"><small>完整读法</small> <span lang="en">{word.spelling}</span></div>}
         {title.toLowerCase()!==word.en.toLowerCase()&&<small>词表原写法 <span lang="en">{word.en}</span></small>}
         {!word.gb&&!word.us&&ipa&&<div className="original-ipa"><small>参考音标</small> <span>/{ipa}/</span></div>}
         {Object.entries(accentName).map(([a,label])=>
@@ -223,12 +224,10 @@ function Entry({word,player,prefs,append,saved,toggle,speak}){
         {refs.error&&<button className="link" onClick={refs.retry}>参考音标加载失败，点击重试</button>}
       </div>
       {art?<img alt={meaning?title+' · '+meaning:word.en+' 词义插图'} width="256" height="256" src={art}/>:waiting?<div className="art-space"/>:null}
-      {word.practice==='reference'?<p className="device-note">仅供查阅 · 不加入新的随机听写</p>:word.id&&<div className="entry-actions">
-        <button className="start" onClick={()=>{speak();practice(true)}}><Headphones/>听写这个词</button>
-        <button onClick={toggle} aria-label={saved?'移出错词本':'加入错词本'} aria-pressed={saved}>
+      {word.practice==='reference'?<p className="device-note">仅供查阅 · 不加入新的随机听写</p>:word.id&&
+        <button className="entry-bookmark" onClick={toggle} aria-label={saved?'移出错词本':'加入错词本'} aria-pressed={saved}>
           <Bookmark fill={saved?'currentColor':'none'}/>{saved?'已加入错词本':'加入错词本'}
-        </button>
-      </div>}
+        </button>}
     </div>
     {word.pack==null&&player.actual?.word.en===word.en&&player.actual.voice.source==='系统语音'&&
       <p className="device-note">本次使用设备上的英语语音</p>}
@@ -253,7 +252,6 @@ function Entry({word,player,prefs,append,saved,toggle,speak}){
     {extra&&<div className="entry-credit">基础释义来自 <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noreferrer">ECDICT</a> · MIT
       {generated?.composed||generated?.fromAudio||generated?.checked||generated?.cmu?<> · <a href="https://github.com/juju-w/vocatape/blob/main/SOURCES.md" target="_blank" rel="noreferrer">参考音标来源与校对说明</a></>:generated&&<> · 参考音标由 <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noreferrer">eSpeak NG</a> 生成，使用 <a href="https://github.com/cmusphinx/cmudict" target="_blank" rel="noreferrer">CMUdict</a> 辅助筛选</>}
     </div>}
-    {check&&<WordCheck ipa={answerIPA(word,accent,ipa,generated)} {...{word,player,prefs,append,speak,close}}/>}
   </article>
 }
 

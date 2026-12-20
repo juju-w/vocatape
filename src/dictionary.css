@@ -11,7 +11,7 @@
 .dictionary aside{padding-right:clamp(16px,1.7vw,24px);border-right:1px solid var(--rule);min-width:0}
 .dictionary .lookup-back{margin:0 0 10px;gap:.38em}
 .dictionary .lookup-back svg{width:17px}
-.lookup-bar,.search-line,.match,.entry-actions,.collocation,.sense{display:flex;align-items:center}
+.lookup-bar,.search-line,.match,.collocation,.sense{display:flex;align-items:center}
 .lookup-bar{gap:14px;margin-top:8px}
 .search-line{gap:10px;flex:1;min-width:0;border:1px solid color-mix(in srgb,var(--quiet) 60%,transparent);border-radius:14px;padding:0 13px}
 .search-line:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
@@ -43,12 +43,8 @@
 .original-ipa{font-size:1.1em;line-height:1.5;margin-bottom:6px}
 .original-ipa small{color:var(--muted);font-size:13px;margin-right:.35em}
 .entry-sound .reference-note{display:block;color:var(--muted);font-size:13px;line-height:1.6;margin-top:6px}
-.entry-actions{grid-column:1;gap:13px;align-self:start;flex-wrap:wrap}
-.entry-actions button{font-size:15px;border:1px solid color-mix(in srgb,var(--quiet) 56%,transparent);min-height:43px;padding:0 17px;font-weight:550;border-radius:10px}
-.entry-actions .start{background:#e5591b;color:white;border-color:transparent}
-.entry-actions .start svg{stroke-width:2}
-.entry-actions button[aria-pressed=true]{color:var(--orange);border-color:currentColor}
-[data-theme=dark] .entry-actions .start{color:#28180f;background:var(--accent)}
+.entry-bookmark{grid-column:1;place-self:start;font-size:15px;border:1px solid color-mix(in srgb,var(--quiet) 56%,transparent);min-height:43px;padding:0 17px;font-weight:550;border-radius:10px}
+.entry-bookmark[aria-pressed=true]{color:var(--orange);border-color:currentColor}
 .dictionary article>section,.entry-credit{padding:18px 0 21px;border-top:1px solid var(--rule)}
 .dictionary article>section h2{margin-bottom:12px}
 .dictionary article>section p{margin:2px 0 0;line-height:1.5;color:var(--muted);font-size:16px}
@@ -71,25 +67,15 @@
 .entry-credit,.dictionary .device-note{font-size:13px;line-height:1.8;color:var(--muted)}
 .entry-credit a{text-underline-offset:3px;display:inline;white-space:normal}
 .dictionary .device-note{margin:0 0 12px}
-.word-check{text-align:center;overflow-wrap:anywhere}
-.word-check .check-field{position:relative;height:clamp(78px,15vh,132px)}
-.word-check .check-field .typing{top:50%;font-size:min(var(--scale),44px)}
-.word-check .actions{justify-content:center;margin-bottom:0}
-/* Hide the spelling even in browsers without dialog backdrop filters. */
-.dictionary:has(dialog[open]) :is(aside,.entry-paging,article>div,article>section,article>p,article>button,article>details){visibility:hidden}
-dialog:has(.word-check)::backdrop{background:#231c143b}
 @media(hover:hover){
   .match:hover:not(.selected){background:#8881}
   .match button:last-child:hover{color:var(--orange)}
-  .entry-actions button.start:hover{color:white;background:#ca480f}
 }
 @media(min-width:760px) and (max-width:1020px){
   .dictionary{grid-template-columns:30% minmax(0,1fr)}
   .search-line{gap:6px;padding-inline:9px}
   .search-line kbd{display:none}
-  .entry-actions button{padding:0 10px;font-size:14px}
   .entry-hero.with-art{grid-template-columns:minmax(0,1fr) 30%}
-  .entry-actions{gap:6px}
   .match-word strong{font-size:17px}
   .match{padding-left:7px}
   .match button:last-child{width:31px}
@@ -116,8 +102,7 @@ dialog:has(.word-check)::backdrop{background:#231c143b}
   .entry-sound{align-self:center}
   .entry-sound h1{font-size:clamp(21px,calc(158cqw / var(--chars)),43px);margin:0 0 6px}
   .entry-sound button{font-size:clamp(14px,4.1vw,17px);min-height:33px;gap:.5em}
-  .entry-actions{grid-column:1/-1;gap:10px;flex-wrap:nowrap}
-  .entry-actions button{padding:0 6px;flex:1;min-height:43px;gap:.45em}
+  .entry-bookmark{grid-column:1/-1;font-size:14px;gap:.45em}
   .sense{font-size:17px;gap:7px}
   .sentence [lang=en],.collocation strong{font-size:17px}
   .dictionary article>section,.entry-credit{padding:16px 0 18px}
@@ -125,15 +110,9 @@ dialog:has(.word-check)::backdrop{background:#231c143b}
   .dictionary article>section p,.collocation{font-size:15px}
   .collocation{justify-content:space-between;text-align:right;gap:12px}
   .collocation strong{text-align:left}
-  dialog:has(.word-check){max-height:calc(var(--view) - 14px)}
-  dialog:has(.word-check) section{padding:12px 16px}
-  dialog:has(.word-check) .between{margin:0}
-  .word-check .check-field{height:clamp(60px,24dvh,92px)}
-  .word-check .actions{margin-top:12px}
 }
 @media(max-width:370px){
   .entry-hero.with-art{grid-template-columns:minmax(0,1fr) 29%}
-  .entry-actions button{font-size:14px}
 }
 
 /* The alphabetical index is independent of the shuffled exercise groups. */
