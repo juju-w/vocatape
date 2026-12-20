@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {playReward} from './reward.js'
 import {mediaOutput} from './playback.js'
-import {createVoiceStore} from './extended-audio.js'
+import {createVoiceStore,speechText} from './extended-audio.js'
 import shards from './voice-shards.json' with {type:'json'}
 const output=mediaOutput(navigator)
 const extended=createVoiceStore(shards)
@@ -166,7 +166,7 @@ export function usePlayer(){
       const pick=candidates.find(v=>choose(v.accent))||candidates[0]
       const voice=choose(pick.accent)||(candidates.length>1&&voices[0])
       if(!voice){change('unavailable');return}
-      const speech=s.speech=new SpeechSynthesisUtterance(word.en)
+      const speech=s.speech=new SpeechSynthesisUtterance(speechText(word))
       speech.lang=voice.lang
       speech.voice=voice
       speech.rate=speed

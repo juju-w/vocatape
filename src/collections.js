@@ -1,5 +1,5 @@
 import {pad,stratify} from './catalog.js'
-import {normalizeTerm,lookup,systemVoice} from './dictionary.js'
+import {normalizeTerm,lookup,systemVoice,phraseFields} from './dictionary.js'
 
 export const template='英文,中文释义,词性,英音音标,美音音标\r\nmineral water,矿泉水,n.,,\r\ndepartment,部门,n.,,\r\n'
 export const prompt=`请将下面的学习材料整理成适合英语听写的 UTF-8 CSV。仅返回 CSV 文本，不要代码块或解释。
@@ -102,7 +102,7 @@ export function withCollections(base,events){
     for(let i=0;i<head.total;i++)for(const [en,zh,pos,gb,us] of chunks.get(i).rows){
       const ref=index.get(normalizeTerm(en))
       const key=id+'-'+book.ids.length
-      entries[key]={voice:systemVoice,level:'',en,...ref,id:key,custom:true,
+      entries[key]={voice:systemVoice,level:'',en,...(ref||phraseFields(en)),id:key,custom:true,
         zh:zh||ref?.zh||'',pos:pos||ref?.pos||'',gb:gb||ref?.gb||'',us:us||ref?.us||''}
       book.ids.push(key)
     }

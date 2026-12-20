@@ -1,4 +1,16 @@
-import {normalizeTerm} from './dictionary.js'
+import {normalizeTerm,expandedPhrase} from './dictionary.js'
+import repairs from './voice-repairs.json' with {type:'json'}
+
+// The old index can still contain a literal "S B" or the incorrect
+// pronunciation of an initialism. Never return to that clip on failure.
+export function repairTerm(term){
+  return Object.hasOwn(repairs.terms,term)||expandedPhrase(term)!==term
+}
+export function speechText(word){
+  const key=normalizeTerm(word.en)
+  if(Object.hasOwn(repairs.terms,key))return repairs.terms[key]
+  return expandedPhrase(word.en)
+}
 
 const origin='https://audio.vocatape.com/'
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')
@@ -75,8 +87,9 @@ export function createVoiceStore(shards,{
     }finally{clearTimeout(timer)}
   }
   async function resolve(en){
-    const key=await digest(new TextEncoder().encode(normalizeTerm(en)))
-    const id=shards[(key[0]<<1)|(key[1]>>>7)]
+    const term=normalizeTerm(en)
+    const key=await digest(new TextEncoder().encode(term))
+    const id=repairTerm(term)?repairs.index:shards[(key[0]<<1)|(key[1]>>>7)]
     if(!/^[0-9a-f]{16}$/.test(id))return
     const url=origin+'ix-'+id+'.bin'
     const bytes=await index(id,()=>cached(storage,url,()=>download(url),async b=>

@@ -56,7 +56,7 @@ function spellingInput(word,input){
   const goal=word.spelling||word.en
   // Only a curated legacy spelling can have an optional hyphen, at its
   // original boundary. Keep all other hyphens significant.
-  if(word.spelling||word.hyphenAt){
+  if(!word.expanded&&(word.spelling||word.hyphenAt)){
     const at=word.hyphenAt??word.en.indexOf('-')
     if(at>0&&input[at]==='-')input=input.slice(0,at)+input.slice(at+1)
   }

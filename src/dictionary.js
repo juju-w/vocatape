@@ -46,6 +46,19 @@ export function dictionaryPart(letter){
 }
 
 export const normalizeTerm=s=>s.trim().replace(/\s+/g,' ').replace(/[‘’]/g,"'").toLowerCase()
+// Keep the dictionary key and sync ID. Only the spoken and typed phrase
+// uses a full word in place of the lexicographer's placeholder.
+export function expandedPhrase(en){
+  if(!en.includes(' ')||en.includes('...'))return en
+  return en.replace(/\b(sb|sth)\b\.?/gi,(match,slot,i)=>{
+    const term=slot.toLowerCase()==='sb'?'somebody':'something'
+    return term+(/[a-z]/i.test(en.charAt(i+match.length))?' ':'')
+  })
+}
+export function phraseFields(en){
+  const spelling=expandedPhrase(en)
+  return spelling===en?{}:{spelling,expanded:true}
+}
 // References are a display-only supplement. Keep the saved, supplied and
 // original phonetics intact even if the reference shard is stale.
 export function referencePart(word,extra){
@@ -55,15 +68,17 @@ export function referencePart(word,extra){
 export function referencePair(part,en){
   if(!Object.hasOwn(part,en))return
   const row=part[en]
-  const composed=!!row&&Object.hasOwn(row,'parts')
-  const fromAudio=!!row&&Object.hasOwn(row,'audio')
-  if(composed&&fromAudio)return
-  const pair=fromAudio?row.audio:composed?row.parts:row
+  const types=['parts','audio','checked','cmu'].filter(k=>row&&Object.hasOwn(row,k))
+  if(types.length>1)return
+  const kind=types[0]
+  const pair=kind?row[kind]:row
+  const partial=kind&&kind!=='parts'
   const valid=p=>typeof p==='string'&&p.trim()
   if(!Array.isArray(pair)||pair.length!==2||!pair.some(valid)||
-     !pair.every(p=>valid(p)||(fromAudio&&p===null)))return
+     !pair.every(p=>valid(p)||(partial&&p===null))||(kind==='cmu'&&pair[0]!==null))return
   const [gb,us]=pair.map(p=>p?'/'+p+'/':'')
-  return {gb,us,...(composed&&{composed:true}),...(fromAudio&&{fromAudio:true})}
+  return {gb,us,...(kind==='parts'&&{composed:true}),...(kind==='audio'&&{fromAudio:true}),
+    ...(kind==='checked'&&{checked:true}),...(kind==='cmu'&&{cmu:true})}
 }
 // Never display a different accent for a missing reading. A single source
 // transcription has no accent label and stays independent of the player.
@@ -87,7 +102,7 @@ export function withSavedEntries(catalog,events){
     const [en,zh,phonetic]=e.entry
     if(!e.entry.every(s=>typeof s==='string'&&!/[\x00-\x1f]/.test(s))||!collectible(en)||!zh||zh.length>160||phonetic.length>100||e.word!=='lex:'+en)continue
     entries??=Object.assign(Object.create(null),catalog.entries)
-    entries[e.word]={id:e.word,en,zh,phonetic,custom:true,voice:systemVoice}
+    entries[e.word]={id:e.word,en,zh,phonetic,custom:true,voice:systemVoice,...phraseFields(en)}
   }
   return entries?{...catalog,entries}:catalog
 }
@@ -95,7 +110,7 @@ export function lookup(part,en){
   const key=normalizeTerm(en)
   if(!Object.hasOwn(part,key))return
   const [phonetic,...senses]=part[key]
-  const word={en:key,phonetic,senses,zh:senses[0],voice:systemVoice}
+  const word={en:key,phonetic,senses,zh:senses[0],voice:systemVoice,...phraseFields(key)}
   if(collectible(key))word.id='lex:'+key
   return word
 }

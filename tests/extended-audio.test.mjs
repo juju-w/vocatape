@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {locate,createVoiceStore} from '../src/extended-audio.js'
 import published from '../src/voice-shards.json' with {type:'json'}
+import repairs from '../src/voice-repairs.json' with {type:'json'}
 
 const hash=s=>createHash('sha256').update(s).digest().subarray(0,8)
 const gb=Buffer.alloc(103),us=Buffer.alloc(136)
@@ -36,6 +37,19 @@ test('voice catalog has one immutable index per nine-bit prefix',()=>{
   assert.equal(published.length,512)
   assert.equal(new Set(published).size,512)
   assert.ok(published.every(id=>/^[a-f0-9]{16}$/.test(id)))
+})
+test('a missed repair never falls back to a stale pronunciation or sends the word to the CDN',async()=>{
+  const calls=[]
+  const get=createVoiceStore(published,{storage:async()=>null,request:async url=>{
+    calls.push(url)
+    return new Response('',{status:404})
+  }})
+  for(const word of ['IQ',' share sth  with sb ','read-only memory']){
+    assert.equal(await get(word,['gb','us']),null)
+  }
+  assert.deepEqual(calls,Array(3).fill('https://audio.vocatape.com/ix-'+repairs.index+'.bin'))
+  assert.match(repairs.index,/^[0-9a-f]{16}$/)
+  assert.ok(!published.includes(repairs.index))
 })
 test('sorted binary index selects the exact accent, including offset zero',()=>{
   const {table,term}=fixture()

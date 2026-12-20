@@ -67,7 +67,7 @@ npm test
 
 ### 自动生成的英美参考音标
 
-内置词库的 15,110 项及其音标不变。只在 ECDICT 中出现的 749,916 项里，203,077 项保留原标音。其余 546,839 项中，首轮补入 4,007 个单词及 171,483 个词组的英美参考音标，第二轮再补入 38,983 个短语。第三轮在剩余 332,366 项中补入 276,738 项，55,628 项仍留空。全库 765,026 项中，709,398 项至少有一种标音。参考音标在详情页单独标注，按首字母加载，离线 HTML 也包含相同数据。它们不会写回原始词典、用户词库或同步记录。
+内置词库的 15,110 项及其音标不变。只在 ECDICT 中出现的 749,916 项里，203,077 项保留原标音。其余 546,839 项中，首轮补入 4,007 个单词及 171,483 个词组的英美参考音标，第二轮再补入 38,983 个短语。第三轮在剩余 332,366 项中补入 276,738 项，第四轮再补入 7,114 项。全库 765,026 项中，716,512 项至少有一种标音，48,514 项暂缺。参考音标在详情页单独标注，按首字母加载，离线 HTML 也包含相同数据。它们不会写回原始词典、用户词库或同步记录。
 
 生成工具为 [eSpeak NG](https://github.com/espeak-ng/espeak-ng) 1.52.0，经 [Phonemizer](https://github.com/bootphon/phonemizer) 调用 en-gb 和 en-us。脚本调整重音位置和部分音标符号。使用 [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict/tree/74790861f652b15e4ac49015a90074ad62a27690) 的词头和美音辅音序列作辅助筛选。感谢 Carnegie Mellon University 和 CMUdict 志愿贡献者，见 [许可和鸣谢原文](licenses/CMUdict.txt)。
 
@@ -95,6 +95,19 @@ python3 scripts/dictionary_ipa.py /path/to/ecdict.csv /tmp/cmudict.dict --dest /
 
 完整再生成需要本地审音归档，仓库仅提供最终分片和校验脚本。维护者在保有原始输入时可运行 `python3 scripts/voice_ipa.py /path/to/voice-audit --audit /tmp/held.json`。输入目录需含 `case.json`（ECDICT 中仅有大写形式的词头列表）、`audit/cmudict.dict`、`r2/audit-*.zip` 和 `r2/publish/ix-*.bin`。脚本以仓库里的前两轮标音为基础，重跑仅替换第三轮。普通构建无需原始音频、审音归档或 GPU。`npm test` 会全量检查来源冲突、前两轮数据摘要、两种口音的覆盖数量及异常标记。
 
+#### 第四轮处理占位符、异读词和缩写
+
+[补充脚本](scripts/reading_ipa.py) 沿用前三轮标音，只处理原先没有标音的项。新增 7,114 个词条，其中 4,781 个含空格。初始词形、释义和收藏编号不变。
+
+- 4,302 个短语在朗读与听写时把 `sb`、`sth` 和 `sb.'s` 等占位符展开为完整单词。单独成词的缩写、带省略号的未完句不套用此规则。
+- 533 个含异读词的词条结合词义和搭配重新确定读法。例如对照 [put the wind up](https://dictionary.cambridge.org/dictionary/english/put-get-the-wind-up) 和 [wind up](https://www.collinsdictionary.com/dictionary/english/wind-up) 时，前者是固定搭配，后者可作动词短语。
+- 49 项为指定字母读法的缩写或单独标音的常用词。校对时参照 Cambridge Dictionary 的 [IQ](https://dictionary.cambridge.org/pronunciation/english/iq)、[IELTS](https://dictionary.cambridge.org/pronunciation/english/ielts)、[JPEG](https://dictionary.cambridge.org/pronunciation/english/jpeg)、[e.g.](https://dictionary.cambridge.org/pronunciation/english/eg) 和 [A level](https://dictionary.cambridge.org/pronunciation/english/a-level)。没有复制这些网站的录音。
+- 另有 2,230 项来自 [CMUdict](https://github.com/cmusphinx/cmudict/tree/74790861f652b15e4ac49015a90074ad62a27690)，仅采用有唯一候选且与已有美音目标及录音识别结果相符的读音，检查可对齐的主重音。将 ARPABET 转成美式参考音标，写作 `{"cmu":[null,"美音"]}`。许可和鸣谢见 [CMUdict.txt](licenses/CMUdict.txt)。人名、地名仍可能有地区或个人读法差异。
+
+前 3 类共 4,884 项，使用 `{"checked":["英音","美音"]}` 表示，4,832 项两侧均可用，10 项仅英音，42 项仅美音。每个音标对应一条通过检查的合成录音。判定时先查波形、音素识别和英文识别，特别短的候选再用本地 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) 加载 [Whisper base](https://huggingface.co/Systran/faster-whisper-base/tree/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66) 独立转写。只比较规范化的词形，不使用答案提示。自动校验不能保证每个词的语义、重音和发音都正确。
+
+在前两轮使用的 Python 环境运行 `python3 scripts/reading_ipa.py /path/to/voice-audit --plan /tmp/readings.json` 可以导出本轮规范化输入。重打包需要本地归档 `repairs-192` 和 `repairs-192b` 的任务清单、审音结果、第二批的完整计划及短词转写。运行 `python3 scripts/reading_ipa.py /path/to/voice-audit` 只生成候选分片和报告，追加 `--publish` 才会写入本地词典和纠音索引配置。此命令不上传数据。常规测试和构建直接读取仓库已收录的结果。
+
 ## 旧版真人录音存档
 
 v1.4.0 起，线上及独立离线版仅播放合成音。以下 7,468 条真人录音已全部移出音频包，原始署名仅供旧版查阅。
@@ -114,7 +127,9 @@ v1.4.0 起，线上及独立离线版仅播放合成音。以下 7,468 条真人
 
 ## 扩展词典发音
 
-1.9.0 版共筛查 749,916 个扩展词条。704,967 个词条可播放英美两种口音，11,310 个只有英音，24,483 个只有美音，9,156 个暂时只用设备语音。合计 1,445,727 个可播放的词条与口音组合，同音词可能共用同一段音频。
+1.9.2 版的 749,916 个扩展词条中，705,080 个词条可播放英美两种口音，11,296 个只有英音，24,490 个只有美音，9,050 个暂时只用设备语音。合计 1,445,946 个可播放的词条与口音组合，同音词可能共用同一段音频。
+
+[纠音索引配置](src/voice-repairs.json) 指向单独的 24 字节定长索引，替换 4,884 个词条的读音，共 9,716 个词条与口音组合。词典短语中的占位符及明确指定的异读词和缩写优先查询此索引。如果该口音未通过核对，使用设备读出调整过的文本，避免回放旧版本。独立 HTML 内置更新后的标音，扩展词条继续使用设备语音。
 
 扩展词条的读音由 VocaTape 在本地使用 [Kokoro-82M v1.0](https://huggingface.co/hexgrad/Kokoro-82M) 合成，英音用 bm_fable，美音用 af_bella。短语按整句合成，转换为单声道 Ogg/Opus。词头、释义和参考音标的来源及处理方法见上文。
 
