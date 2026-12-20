@@ -30,6 +30,8 @@
 
 ## 插图与义项
 
+本版已同步 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary) 的 5,186 幅审核通过的插图。主站和独立 HTML 使用 384 × 384 WebP 缩略图，原尺寸图片由独立仓库提供。
+
 [配图清单](art/manifest.json) 中的 `id` 对应词条编号，`sense` 为从 1 开始的义项序号，`key` 对应 `art/<key>.webp`。清单将词条文本版本、队列摘要、审核批次、原图摘要及网页缩略图摘要一起保存。未配图的词条仍保留全部释义、例句和音频。调整义项顺序后，需要重新核对配图。
 
 ## 离线校验与构建
