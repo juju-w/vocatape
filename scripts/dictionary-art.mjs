@@ -15,9 +15,21 @@ export function validateReviews({formatVersion,reviews,images}){
   assert.equal(formatVersion,2)
   const groups=new Map(Object.keys(reviews).map(key=>[key,[]]))
   assert.ok(groups.size)
+  const originals=new Map()
   for(const row of images){
     assert.equal(row.grade,'A',row.id)
     assert.ok(groups.has(row.review),'Missing review source: '+row.id)
+    if(row.reusedFrom!==undefined){
+      const original=originals.get(row.reusedFrom)
+      assert.ok(original && !original.reusedFrom && original.id!==row.id,'Missing original: '+row.id)
+      assert.equal(row.sha256,original.sha256,row.id)
+      assert.equal(row.sourceSha256,original.sha256,row.id)
+    }
+    if(row.renderKey!==undefined){
+      assert.match(row.renderKey,/^vt\d{5}$/)
+      assert.match(row.queueSha256,sha256)
+    }
+    originals.set(row.id,row)
     groups.get(row.review).push(row)
   }
   for(const [key,rows] of groups){

@@ -25,6 +25,22 @@ test('reviewed selections reject missing provenance, unapproved grades and chang
   assert.throws(()=>validateReviews({...snapshot,reviews}))
 })
 
+test('the fourth selection preserves spelling variants and exact IELTS illustrations',()=>{
+  const rows=snapshot.images.filter(row=>row.review==='codex-v4')
+  assert.equal(rows.length,365)
+  const listening=catalog.books.find(b=>b.name==='雅思听力核心词')
+  const ids=new Set(listening.ids)
+  assert.equal(rows.filter(r=>ids.has(r.id)).length,57)
+  assert.equal(rows.filter(r=>r.renderKey).length,364)
+  assert.equal(rows.filter(r=>r.previousGrade==='S').length,124)
+  const alias=rows.find(r=>r.id==='artefact')
+  assert.equal(alias.reusedFrom,'artifact')
+  const original=snapshot.images.find(r=>r.id===alias.reusedFrom)
+  assert.equal(alias.sha256,original.sha256)
+  const changed=snapshot.images.map(r=>r===alias?{...r,reusedFrom:'missing'}:r)
+  assert.throws(()=>validateReviews({...snapshot,images:changed}),/Missing original/)
+})
+
 test('the default directory combines both text sources and ECDICT while imported terms keep their own book',()=>{
   const scopes=dictionaryScopes(catalog)
   assert.deepEqual(scopes.slice(0,3),[

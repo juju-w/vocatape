@@ -52,6 +52,7 @@
 - 插画风格提示参考[词光的插画脚本](https://github.com/designfuchen/word-atlas/tree/c54bb96e427c369169a9c92c592d170c97951506/scripts)。根据自编词条的指定义项及例句设计场景，此前一轮有 7,577 份由 Terra 辅助编写，147 份沿用项目早期场景稿。第三轮针对仍然缺图的 2,626 个词条重新设计场景。这些数字统计候选场景，已收录的图片以[配图清单](data/vocatape/art/manifest.json)为准。
 - 使用 [Qwen-Image 2.1 FP8](https://huggingface.co/chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized) 和 [Comfy-Org 编码器与 VAE](https://huggingface.co/Comfy-Org/Qwen-Image-2.1)，在 [ComfyUI](https://github.com/Comfy-Org/ComfyUI) 本地生成 512 × 512 图像，16 步采样。用 [waifu2x-ncnn-vulkan](https://github.com/nihui/waifu2x-ncnn-vulkan) 放大至 1024 × 1024，再用 [sharp](https://sharp.pixelplumbing.com/) 从原图制作 384 × 384 WebP。仓库不含模型文件。
 - 前两轮由 Terra 对照图像、词头、词性和释义分级，收录 5,186 幅。第三轮由 Codex 对照词头和选定义项逐张查看预览图，放大复核其中 218 幅，共选入 1,281 幅。仅采用 A 级图像，排除待复核、需重画及未审的图。自动筛选不等于逐张人工校订。网站和离线版使用相同的缩略图，按词条编号关联到具体义项，图片与文本独立分包。
+- 第四批为 365 个词条补图。207 幅由同一套本地 Qwen 工作流重绘，包含此前试用排版图的 196 项。另有 33 幅来自场景重绘试验，124 幅从上轮暂缓图中结合例句复选，`artefact` 沿用 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary) 的 `artifact` 配图（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。数字及短语按场景需要直接生成在物品或画面中。Codex 逐图检查了文字、数量、方位和词义，部分抽象词需结合例句理解。旧版 SVG 示意图和文字卡未进入构建。
 
 在项目根目录可离线校验和重建分包，不会请求模型或传输学习记录。
 

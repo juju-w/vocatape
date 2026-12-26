@@ -30,9 +30,9 @@
 
 ## 插图与义项
 
-主站和独立 HTML 共收录 6,467 幅自编词条插图，使用相同的 384 × 384 WebP 缩略图。其中 5,186 幅来自 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary) 已发布的图集。另有 1,281 幅经 Codex 对照词义看图筛选，先在本仓库发布。
+主站和独立 HTML 为 6,832 个自编词条提供插图，使用相同的 384 × 384 WebP 缩略图。其中 5,186 幅来自 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary) 已发布的图集。之后两批分别为 1,281 和 365 个词条补图，先在本仓库发布。第四批中的 `artefact` 与 `artifact` 复用同一幅插图。
 
-[配图清单](art/manifest.json) 中的 `id` 对应词条编号，`sense` 为从 1 开始的义项序号，`key` 对应 `art/<key>.webp`。每张图的 `review` 对应 `reviews` 中的审核来源。各批单独记录入选数量，`selectionSha256` 是按清单顺序提取该批记录并用 `JSON.stringify` 序列化后计算的 SHA-256。清单将词条文本版本、队列摘要、审核批次、原图摘要及网页缩略图摘要一起保存。未配图的词条仍保留全部释义、例句和音频。调整义项顺序后，需要重新核对配图。
+[配图清单](art/manifest.json) 中的 `id` 对应词条编号，`sense` 为从 1 开始的义项序号，`key` 对应 `art/<key>.webp`。每张图的 `review` 对应 `reviews` 中的审核来源。各批单独记录入选数量，`selectionSha256` 是按清单顺序提取该批记录并用 `JSON.stringify` 序列化后计算的 SHA-256。清单将词条文本版本、队列摘要、审核批次、原图摘要及网页缩略图摘要一起保存。未配图的词条仍保留全部释义、例句和音频。第四批的 `renderKey` 和 `queueSha256` 标明图像生成任务及队列，`previousGrade` 保留此前的暂缓记录，`reusedFrom` 指明复用的图源词条。调整义项顺序后，需要重新核对配图。
 
 ## 离线校验与构建
 
