@@ -8,18 +8,37 @@ import sharp from 'sharp'
 
 const root=fileURLToPath(new URL('../data/vocatape/',import.meta.url))
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex')
+const sha256=/^[a-f0-9]{64}$/
+
+// Each selection binds its reviewed originals to their exact sense and WebP.
+export function validateReviews({formatVersion,reviews,images}){
+  assert.equal(formatVersion,2)
+  const groups=new Map(Object.keys(reviews).map(key=>[key,[]]))
+  assert.ok(groups.size)
+  for(const row of images){
+    assert.equal(row.grade,'A',row.id)
+    assert.ok(groups.has(row.review),'Missing review source: '+row.id)
+    groups.get(row.review).push(row)
+  }
+  for(const [key,rows] of groups){
+    const source=reviews[key]
+    assert.ok(['gpt-6.1-terra','codex-visual-review'].includes(source.reviewer),key)
+    assert.match(source.queueSha256,sha256)
+    if(source.reviewer==='codex-visual-review')assert.match(source.reviewSha256,sha256)
+    assert.ok(rows.length>0&&rows.length===source.approved,key)
+    assert.equal(digest(JSON.stringify(rows)),source.selectionSha256,key)
+  }
+}
+
 export async function buildArt(entries,folder=join(root,'art')){
   const snapshot=JSON.parse(readFileSync(join(folder,'manifest.json')))
-  assert.equal(snapshot.formatVersion,1)
+  validateReviews(snapshot)
   assert.equal(snapshot.textSha256,digest(readFileSync(join(root,'entries.jsonl'))))
-  assert.equal(snapshot.model,'gpt-6.1-terra')
-  assert.match(snapshot.queueSha256,/^[a-f0-9]{64}$/)
   const byId=new Map(entries.map(entry=>[entry.id,entry]))
   const images=new Map(), files=new Set(), ids=[]
-  for(const {id,sense,key,sourceSha256,sha256,grade} of snapshot.images){
+  for(const {id,sense,key,sourceSha256,sha256} of snapshot.images){
     const entry=byId.get(id)
     assert.ok(entry&&Number.isInteger(sense)&&sense>0&&entry.senses[sense-1],id)
-    assert.equal(grade,'A',id)
     assert.match(sourceSha256,/^[a-f0-9]{64}$/)
     assert.match(key,/^vt\d{5}$/)
     const file=key+'.webp'

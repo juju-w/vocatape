@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
+import {validateReviews} from '../scripts/dictionary-art.mjs'
 import {parseBooks} from '../src/catalog.js'
 import {dictionaryScopes,defaultScope,directory,letterIndex,adjacentLetter,alphabet,hasIllustration} from '../src/dictionary-index.js'
 import {searchIndex,validDictionaryPart,normalizeTerm} from '../src/dictionary.js'
@@ -10,6 +11,19 @@ const words=Object.values(catalog.entries)
 const all=directory(catalog,'all')
 const path='public/dictionary/'
 const snapshot=JSON.parse(readFileSync('data/vocatape/art/manifest.json'))
+
+test('reviewed selections reject missing provenance, unapproved grades and changed senses',()=>{
+  validateReviews(snapshot)
+  const images=snapshot.images.slice()
+  const original=images.at(-1)
+  for(const patch of [{review:'unknown'},{grade:'S'},{sense:original.sense+1}]){
+    images[images.length-1]={...original,...patch}
+    assert.throws(()=>validateReviews({...snapshot,images}))
+  }
+  const reviews=structuredClone(snapshot.reviews)
+  delete reviews['codex-v3'].reviewSha256
+  assert.throws(()=>validateReviews({...snapshot,reviews}))
+})
 
 test('the default directory combines both text sources and ECDICT while imported terms keep their own book',()=>{
   const scopes=dictionaryScopes(catalog)

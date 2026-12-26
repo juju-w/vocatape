@@ -8,7 +8,7 @@
 
 - **文本编校**由 VocaTape 项目完成，使用 Sol 辅助起草、交叉校对和整条验收。首批 2,000 词在原有四轮基础上逐条复审，后续 5,712 词和最早的 100 个试验词按五轮流程编写。退修后重新验收。模型可能有共同盲点，仍需人工校订。
 - **词头与分类**沿用项目内置词表，词形核对参考 [ECDICT](https://github.com/skywind3000/ECDICT)（[MIT 许可](../../licenses/ECDICT.txt)）。上游词表及个别释义的参考资料见[完整来源](../../SOURCES.md)。
-- **配图**按具体义项设计，使用 Qwen-Image 2.1 生成，Terra 自动筛选。仅收录 A 级图片。候选图、待复核图和需重画的图均不进入构建。自动审核仍可能有遗漏。
+- **配图**按具体义项设计，使用 Qwen-Image 2.1 生成，Terra 和 Codex 分批筛选。仅收录 A 级图片。候选图、待复核图和需重画的图均不进入构建。自动审核仍可能有遗漏。
 - **发音**沿用已有的 Kokoro 英美音轨，逐条记录见[音轨清单](../音轨清单.csv)。词光图文另行署名，见[词光授权说明](../../licenses/Word-Atlas.md)。
 
 完整词典、媒体与独立工具见 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary)。自编文本、项目插图及合成语音在可授权范围内采用 [CC BY 4.0](https://github.com/juju-w/vocatape-dictionary/blob/main/CONTENT_LICENSE.md)，署名 **VocaTape Dictionary contributors**。独立仓库的工具代码采用 [MIT](https://github.com/juju-w/vocatape-dictionary/blob/main/LICENSE)。上游素材保留各自的许可。欢迎通过 [GitHub Issues](https://github.com/juju-w/vocatape-dictionary/issues) 反馈词头、具体义项、原句和建议改法。
@@ -30,9 +30,9 @@
 
 ## 插图与义项
 
-本版已同步 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary) 的 5,186 幅审核通过的插图。主站和独立 HTML 使用 384 × 384 WebP 缩略图，原尺寸图片由独立仓库提供。
+主站和独立 HTML 共收录 6,467 幅自编词条插图，使用相同的 384 × 384 WebP 缩略图。其中 5,186 幅来自 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary) 已发布的图集。另有 1,281 幅经 Codex 对照词义看图筛选，先在本仓库发布。
 
-[配图清单](art/manifest.json) 中的 `id` 对应词条编号，`sense` 为从 1 开始的义项序号，`key` 对应 `art/<key>.webp`。清单将词条文本版本、队列摘要、审核批次、原图摘要及网页缩略图摘要一起保存。未配图的词条仍保留全部释义、例句和音频。调整义项顺序后，需要重新核对配图。
+[配图清单](art/manifest.json) 中的 `id` 对应词条编号，`sense` 为从 1 开始的义项序号，`key` 对应 `art/<key>.webp`。每张图的 `review` 对应 `reviews` 中的审核来源。各批单独记录入选数量，`selectionSha256` 是按清单顺序提取该批记录并用 `JSON.stringify` 序列化后计算的 SHA-256。清单将词条文本版本、队列摘要、审核批次、原图摘要及网页缩略图摘要一起保存。未配图的词条仍保留全部释义、例句和音频。调整义项顺序后，需要重新核对配图。
 
 ## 离线校验与构建
 

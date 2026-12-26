@@ -94,9 +94,9 @@ iPhone 上的单词发音使用媒体音量。如果从主屏幕切回应用后�
 
 | 范围 | 词条 | 有音标 | 有预制读音 | 有配图 |
 | --- | ---: | ---: | ---: | ---: |
-| 全部词条 | 765,026 | 716,512（93.66%） | 755,976（98.82%） | 12,484（1.63%） |
-| 其中的内置词库 | 15,110 | 15,110（100%） | 15,110（100%） | 12,484（82.62%） |
-| 其中的雅思听力核心词 | 2,000 | 2,000（100%） | 2,000（100%） | 1,884（94.20%） |
+| 全部词条 | 765,026 | 716,512（93.66%） | 755,976（98.82%） | 13,765（1.80%） |
+| 其中的内置词库 | 15,110 | 15,110（100%） | 15,110（100%） | 13,765（91.10%） |
+| 其中的雅思听力核心词 | 2,000 | 2,000（100%） | 2,000（100%） | 1,936（96.80%） |
 
 全词典有 486,744 项分别标注英美音标，203,077 项保留未分口音的原标音，另有 26,691 项只标注一种口音。720,190 项有英美两种预制读音。缺音标的 48,514 项中，43,606 项仍有预制读音，4,908 项两者都缺。内置词库全部提供英美两套音标和读音。
 
@@ -188,7 +188,7 @@ npm run preview -- --ip 127.0.0.1 --port 8787
 
 ## 来源与许可
 
-[VocaTape 自编词典](data/vocatape/) 的文本与配图独立存放。项目使用 Qwen-Image 2.1 生成插图、Terra 按义项筛选，发音采用 Kokoro。独立的 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary) 提供 [JSON、CSV、网页资源和源数据包](https://github.com/juju-w/vocatape-dictionary/releases/latest)。词典内容采用 [CC BY 4.0](https://github.com/juju-w/vocatape-dictionary/blob/main/CONTENT_LICENSE.md)，独立仓库的工具代码采用 [MIT](https://github.com/juju-w/vocatape-dictionary/blob/main/LICENSE)。各项上游授权和改动见 [SOURCES.md](SOURCES.md)。
+[VocaTape 自编词典](data/vocatape/) 的文本与配图独立存放。项目使用 Qwen-Image 2.1 生成插图、Terra 和 Codex 分批按义项筛选，发音采用 Kokoro。独立的 [VocaTape Dictionary](https://github.com/juju-w/vocatape-dictionary) 提供 [JSON、CSV、网页资源和源数据包](https://github.com/juju-w/vocatape-dictionary/releases/latest)。词典内容采用 [CC BY 4.0](https://github.com/juju-w/vocatape-dictionary/blob/main/CONTENT_LICENSE.md)，独立仓库的工具代码采用 [MIT](https://github.com/juju-w/vocatape-dictionary/blob/main/LICENSE)。各项上游授权和改动见 [SOURCES.md](SOURCES.md)。
 
 - [词光 · Word Atlas](licenses/Word-Atlas.md) 的内容署名和使用范围见上方[鸣谢](#鸣谢)。
 - [ECDICT — MIT](licenses/ECDICT.txt) 提供词库标签和部分释义。[mikigo/english-chinese-words — Apache 2.0](licenses/english-chinese-words.txt) 用于小学与专四专八词头分类。
